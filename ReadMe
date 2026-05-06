@@ -1,0 +1,226 @@
+# 🏥 Healthcare AI Backend (Spring Boot + RAG + Ollama)
+
+## 🚀 Overview
+
+This project is a **Healthcare Backend System powered by LLM (Local AI using Ollama)** that can:
+
+* Understand **natural language input**
+* Convert it into **structured JSON actions**
+* Perform **database operations**
+* Use **RAG (Retrieval-Augmented Generation)** for medical query responses
+
+---
+
+## 🎯 Features
+
+### 🤖 LLM Integration
+
+* Uses **Ollama (phi3 model)** locally
+* Converts user input → structured JSON
+* Strict prompt ensures:
+
+  * No extra text
+  * Only valid JSON output
+
+---
+
+### 🧠 Intelligent Orchestration
+
+* Central `ChatOrchestrator` handles:
+
+  * LLM communication
+  * JSON parsing
+  * Action routing
+  * Service invocation
+
+---
+
+### 🗄️ Database (H2)
+
+* In-memory database
+* Preloaded with:
+
+  * 5 Patients
+  * 5 Prescriptions
+* Auto-loaded using `data.sql`
+
+---
+
+### 📊 Supported Actions
+
+| Action              | Description                  |
+| ------------------- | ---------------------------- |
+| CREATE_PATIENT      | Create new patient           |
+| GET_PATIENT         | Fetch patient by name        |
+| CREATE_PRESCRIPTION | Add prescription             |
+| GET_PRESCRIPTION    | Fetch prescriptions          |
+| GET_MEDICINE        | Uses RAG to suggest medicine |
+| UNKNOWN             | Fallback                     |
+
+---
+
+### 🧬 RAG (Retrieval-Augmented Generation)
+
+#### Flow:
+
+1. Load prescriptions from DB
+2. Convert text → embeddings
+3. Store in in-memory vector store
+4. User query → embedding
+5. Cosine similarity → best match
+6. Context passed to LLM
+
+#### Example stored format:
+
+```
+For symptom: Fever and mild cough, use treatment: Paracetamol
+```
+
+---
+
+### 📦 Architecture
+
+```
+Controller → Orchestrator → LLM → JSON → Service Layer → DB
+                                         ↓
+                                       RAG
+```
+
+---
+
+### 🧾 Logging (Production-style)
+
+* Full request lifecycle logging
+* Includes:
+
+  * User input
+  * LLM raw response
+  * Parsed JSON
+  * Action execution
+  * DB operations
+  * RAG context
+
+---
+
+## ⚙️ Tech Stack
+
+* Java 8+
+* Spring Boot
+* Spring AI
+* Ollama (phi3)
+* H2 Database
+* Maven
+
+---
+
+## ▶️ How to Run
+
+### 1. Install Ollama
+
+```bash
+brew install ollama
+```
+
+### 2. Pull model
+
+```bash
+ollama pull phi3
+```
+
+### 3. Start Ollama
+
+```bash
+ollama serve
+```
+
+---
+
+### 4. Run Spring Boot App
+
+```bash
+mvn spring-boot:run
+```
+
+---
+
+### 5. Test API
+
+#### Create Patient
+
+```
+http://localhost:8080/chat?message=Create patient John age 30
+```
+
+#### Get Patient
+
+```
+http://localhost:8080/chat?message=Get patient John
+```
+
+#### Get Medicine (RAG)
+
+```
+http://localhost:8080/chat?message=What medicine for fever?
+```
+
+---
+
+## 🧪 Sample Flow
+
+### Input:
+
+```
+What medicine for fever?
+```
+
+### Process:
+
+* LLM → identifies GET_MEDICINE
+* RAG → finds best match
+* LLM → generates response
+
+### Output:
+
+```
+Paracetamol
+```
+
+---
+
+## ⚠️ Limitations
+
+* Uses **in-memory vector store** (not persistent)
+* Only **Top-1 similarity match**
+* Embedding quality depends on phi3 (lightweight)
+* No request tracking (requestId)
+* No global exception handler
+* No test coverage yet
+
+---
+
+## 🚀 Future Improvements
+
+* Top-K retrieval for better RAG
+* Vector DB (pgvector / Pinecone)
+* Better embedding models
+* Request tracing (correlationId)
+* Global exception handling
+* Unit & integration tests
+
+---
+
+## 🧠 Key Learnings
+
+* LLM → JSON enforcement using prompt engineering
+* RAG pipeline implementation
+* Embedding + cosine similarity
+* AI orchestration in backend systems
+* Production-level logging
+
+---
+
+## 👨‍💻 Author
+
+Abhishek Kumar
+
+---
